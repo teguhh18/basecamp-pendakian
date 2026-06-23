@@ -7,8 +7,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? config('app.name', 'Basecamp Pendakian') }}</title>
-        <meta name="description" content="Dashboard Sistem Manajemen Basecamp Pendakian">
+        <title>{{ $title ?? ($settings['app_name'] ?? config('app.name', 'Basecamp Pendakian')) }}</title>
+        <meta name="description" content="{{ $settings['app_description'] ?? 'Dashboard Sistem Manajemen Basecamp Pendakian' }}">
+
+        {{-- Favicon --}}
+        @if(!empty($settings['app_favicon']) && Storage::disk('public')->exists($settings['app_favicon']))
+            <link rel="icon" href="{{ Storage::disk('public')->url($settings['app_favicon']) }}">
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -82,7 +87,10 @@
 
                 {{-- Footer --}}
                 <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-gray-200 dark:border-gray-800/50 transition-colors duration-300">
-                    <p class="text-center text-xs text-gray-500 dark:text-gray-600 transition-colors duration-300">&copy; {{ date('Y') }} Basecamp Pendakian — Sistem Manajemen Basecamp</p>
+                    <p class="text-center text-xs text-gray-500 dark:text-gray-600 transition-colors duration-300">&copy; {{ date('Y') }} {{ $settings['footer_copyright'] ?? 'Basecamp Pendakian' }}. All rights reserved.</p>
+                    @if(!empty($settings['footer_text']))
+                    <p class="text-center text-xs text-gray-400 dark:text-gray-500 mt-1 transition-colors duration-300">{{ $settings['footer_text'] }}</p>
+                    @endif
                 </footer>
             </div>
         </div>

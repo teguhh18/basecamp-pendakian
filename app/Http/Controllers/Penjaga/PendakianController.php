@@ -14,8 +14,10 @@ class PendakianController extends Controller
 {
     public function create()
     {
-        $kolomPendaki = KolomPendaki::active()->forTarget('pendaki')->ordered()->get();
-        $kolomPendakian = KolomPendaki::active()->forTarget('pendakian')->ordered()->get();
+        // Single query to get all kolom, then filter in PHP
+        $allKolom = KolomPendaki::active()->ordered()->get();
+        $kolomPendaki = $allKolom->where('target', 'pendaki')->values();
+        $kolomPendakian = $allKolom->where('target', 'pendakian')->values();
         $masterBarang = MasterBarangBawaan::active()->ordered()->get();
 
         return view('penjaga.pendakian.create', compact('kolomPendaki', 'kolomPendakian', 'masterBarang'));

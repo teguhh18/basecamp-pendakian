@@ -10,13 +10,14 @@ class DashboardController extends Controller
     public function index()
     {
         $pendakianAktif = Pendakian::naik()
-            ->with(['pendaki', 'petugas', 'logistik.masterBarang'])
+            ->with(['pendaki:id,pendakian_id,nama_lengkap,is_ketua,nomor_telepon', 'petugas:id,name', 'logistik.masterBarang:id,nama_barang,satuan'])
+            ->withCount('pendaki')
             ->latest('waktu_naik')
             ->get();
 
         $stats = [
             'aktif' => $pendakianAktif->count(),
-            'total_pendaki_aktif' => $pendakianAktif->sum(fn($p) => $p->pendaki->count()),
+            'total_pendaki_aktif' => $pendakianAktif->sum('pendaki_count'),
             'selesai_hari_ini' => Pendakian::turun()->whereDate('waktu_turun', today())->count(),
         ];
 

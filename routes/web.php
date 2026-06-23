@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KolomPendakiController;
 use App\Http\Controllers\Admin\MasterBarangBawaanController;
 use App\Http\Controllers\Admin\PendakianController as AdminPendakianController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TrashController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Penjaga\DashboardController as PenjagaDashboardController;
@@ -68,6 +69,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // User Management
     Route::resource('users', UserController::class)->except(['show']);
     Route::put('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.resetPassword');
+
+    // Settings
+    Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
 });
 
 // ==========================================

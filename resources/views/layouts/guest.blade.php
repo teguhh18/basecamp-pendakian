@@ -7,8 +7,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Basecamp Pendakian') }} — Login</title>
-        <meta name="description" content="Sistem Manajemen Basecamp Pendakian — Login ke dashboard administrasi">
+        <title>{{ $settings['app_name'] ?? config('app.name', 'Basecamp Pendakian') }} — Login</title>
+        <meta name="description" content="{{ $settings['app_description'] ?? 'Sistem Manajemen Basecamp Pendakian — Login ke dashboard administrasi' }}">
+        @if(!empty($settings['app_favicon']) && Storage::disk('public')->exists($settings['app_favicon']))
+            <link rel="icon" href="{{ Storage::disk('public')->url($settings['app_favicon']) }}">
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -45,18 +48,22 @@
                      x-transition:enter-start="opacity-0 -translate-x-8"
                      x-transition:enter-end="opacity-100 translate-x-0">
 
-                    {{-- Mountain Icon --}}
+                    {{-- Logo / Mountain Icon --}}
                     <div class="mb-8">
-                        <div class="w-16 h-16 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
-                            <svg class="w-8 h-8 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 21L9 9l4 6 4-8 4 14H3z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 7l1-2 1 2"/>
-                            </svg>
-                        </div>
+                        @if(!empty($settings['app_logo']) && Storage::disk('public')->exists($settings['app_logo']))
+                            <img src="{{ Storage::disk('public')->url($settings['app_logo']) }}" alt="Logo" class="w-16 h-16 object-contain rounded-2xl border border-white/20">
+                        @else
+                            <div class="w-16 h-16 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
+                                <svg class="w-8 h-8 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 21L9 9l4 6 4-8 4 14H3z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 7l1-2 1 2"/>
+                                </svg>
+                            </div>
+                        @endif
                     </div>
 
                     <h1 class="text-4xl xl:text-5xl font-bold text-white leading-tight mb-4">
-                        Basecamp
+                        {{ $settings['app_name'] ?? 'Basecamp' }}
                         <span class="block text-emerald-300">Pendakian</span>
                     </h1>
                     <p class="text-lg text-emerald-100/70 max-w-md leading-relaxed">
@@ -117,12 +124,16 @@
                      x-transition:enter-start="opacity-0 -translate-y-4"
                      x-transition:enter-end="opacity-100 translate-y-0">
                     <div class="inline-flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 bg-emerald-600/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-emerald-500/30">
-                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 21L9 9l4 6 4-8 4 14H3z"/>
-                            </svg>
-                        </div>
-                        <span class="text-xl font-bold text-gray-900 dark:text-white">Basecamp <span class="text-emerald-500 dark:text-emerald-400">Pendakian</span></span>
+                        @if(!empty($settings['app_logo']) && Storage::disk('public')->exists($settings['app_logo']))
+                            <img src="{{ Storage::disk('public')->url($settings['app_logo']) }}" alt="Logo" class="w-10 h-10 object-contain rounded-xl border border-emerald-500/30">
+                        @else
+                            <div class="w-10 h-10 bg-emerald-600/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-emerald-500/30">
+                                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 21L9 9l4 6 4-8 4 14H3z"/>
+                                </svg>
+                            </div>
+                        @endif
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">{{ $settings['app_name'] ?? 'Basecamp' }} <span class="text-emerald-500 dark:text-emerald-400">Pendakian</span></span>
                     </div>
                 </div>
 
@@ -135,8 +146,8 @@
                 </div>
 
                 {{-- Footer --}}
-                <div class="mt-8 text-center text-xs text-gray-600">
-                    &copy; {{ date('Y') }} Basecamp Pendakian. All rights reserved.
+                <div class="mt-8 text-center text-xs text-gray-600 dark:text-gray-500">
+                    &copy; {{ date('Y') }} {{ $settings['footer_copyright'] ?? 'Basecamp Pendakian' }}. All rights reserved.
                 </div>
             </div>
         </div>

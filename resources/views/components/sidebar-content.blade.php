@@ -5,13 +5,17 @@
 
 {{-- Logo --}}
 <div class="flex items-center gap-3 px-5 py-5 border-b border-gray-200 dark:border-gray-800/50 transition-colors duration-300">
-    <div class="w-9 h-9 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21L9 9l4 6 4-8 4 14H3z"/>
-        </svg>
-    </div>
+    @if(!empty($settings['app_logo']) && Storage::disk('public')->exists($settings['app_logo']))
+        <img src="{{ Storage::disk('public')->url($settings['app_logo']) }}" alt="Logo" class="w-9 h-9 object-contain rounded-xl flex-shrink-0">
+    @else
+        <div class="w-9 h-9 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21L9 9l4 6 4-8 4 14H3z"/>
+            </svg>
+        </div>
+    @endif
     <div class="min-w-0">
-        <h1 class="text-sm font-bold text-gray-900 dark:text-white truncate transition-colors">Basecamp</h1>
+        <h1 class="text-sm font-bold text-gray-900 dark:text-white truncate transition-colors">{{ $settings['app_name'] ?? 'Basecamp' }}</h1>
         <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wider transition-colors">Pendakian</p>
     </div>
     {{-- Close button (mobile) --}}
@@ -39,7 +43,7 @@
         </x-sidebar-link>
 
         <p class="px-3 pt-5 pb-1 text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest transition-colors">Pendakian</p>
-        <x-sidebar-link :href="route('admin.pendakian.index')" :active="request()->routeIs('admin.pendakian.*')" icon="mountain">
+        <x-sidebar-link :href="route('admin.pendakian.index')" :active="request()->routeIs('admin.pendakian.index', 'admin.pendakian.show')" icon="mountain">
             Data Pendaki
         </x-sidebar-link>
         <x-sidebar-link :href="route('admin.pendakian.create')" :active="request()->routeIs('admin.pendakian.create')" icon="plus">
@@ -63,6 +67,9 @@
         </x-sidebar-link>
         <x-sidebar-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" icon="users">
             Manajemen User
+        </x-sidebar-link>
+        <x-sidebar-link :href="route('admin.settings.index')" :active="request()->routeIs('admin.settings.*')" icon="settings">
+            Pengaturan
         </x-sidebar-link>
     @endif
 

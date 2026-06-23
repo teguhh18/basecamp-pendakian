@@ -62,5 +62,8 @@ class DatabaseSeeder extends Seeder
         foreach ($barangBawaan as $barang) {
             MasterBarangBawaan::create($barang);
         }
+
+        // Seed Settings
+        $this->call(SettingSeeder::class);
     }
 }

@@ -19,29 +19,55 @@ class PendakianController extends Controller
     /**
      * Tampilkan daftar pendaki aktif (naik) dan riwayat turun.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $pendakianAktif = Pendakian::naik()
-            ->with(['pendaki', 'petugas', 'logistik.masterBarang'])
-            ->latest('waktu_naik')
-            ->get();
+        $activeTab = $request->input('tab', 'aktif');
 
-        $pendakianSelesai = Pendakian::turun()
-            ->with(['pendaki', 'petugas', 'logistik.masterBarang'])
-            ->latest('waktu_turun')
-            ->take(20)
-            ->get();
+        // Stats queries - optimized with Laravel query builder
+        $aktif = Pendakian::naik()->count();
+        $riwayat = Pendakian::turun()->count();
+
+        $today = today()->toDateString();
+        $selesaiHariIni = Pendakian::turun()
+            ->whereDate('waktu_turun', $today)
+            ->count();
+
+        $totalDendaHariIni = Pendakian::where('status', 'turun')
+            ->where('nominal_denda', '>', 0)
+            ->whereDate('waktu_turun', $today)
+            ->sum('nominal_denda');
+
+        $totalPendakiAktif = Pendaki::whereHas('pendakian', fn($q) => $q->where('status', 'naik'))
+            ->count();
 
         $stats = [
-            'aktif' => $pendakianAktif->count(),
-            'total_pendaki_aktif' => $pendakianAktif->sum(fn($p) => $p->pendaki->count()),
-            'selesai_hari_ini' => Pendakian::turun()->whereDate('waktu_turun', today())->count(),
-            'total_denda_hari_ini' => Pendakian::where('nominal_denda', '>', 0)
-                ->whereDate('waktu_turun', today())
-                ->sum('nominal_denda'),
+            'aktif' => $aktif,
+            'riwayat' => $riwayat,
+            'total_pendaki_aktif' => $totalPendakiAktif,
+            'selesai_hari_ini' => $selesaiHariIni,
+            'total_denda_hari_ini' => $totalDendaHariIni,
         ];
 
-        return view('admin.pendakian.index', compact('pendakianAktif', 'pendakianSelesai', 'stats'));
+        // Load data berdasarkan tab yang aktif
+        $pendakianAktif = collect();
+        $pendakianSelesai = collect();
+
+        if ($activeTab === 'riwayat') {
+            $pendakianSelesai = Pendakian::turun()
+                ->with(['pendaki:id,pendakian_id,nama_lengkap,is_ketua', 'petugas:id,name'])
+                ->withCount('pendaki')
+                ->latest('waktu_turun')
+                ->take(20)
+                ->get();
+        } else {
+            $pendakianAktif = Pendakian::naik()
+                ->with(['pendaki:id,pendakian_id,nama_lengkap,is_ketua,nomor_telepon', 'petugas:id,name', 'logistik.masterBarang:id,nama_barang,satuan'])
+                ->withCount('pendaki')
+                ->latest('waktu_naik')
+                ->get();
+        }
+
+        return view('admin.pendakian.index', compact('pendakianAktif', 'pendakianSelesai', 'stats', 'activeTab'));
     }
 
     /**
